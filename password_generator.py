@@ -1,5 +1,8 @@
-import random
+import secrets
 import string
+
+# secrets (not random) so passwords come from a cryptographically secure source.
+_rng = secrets.SystemRandom()
 
 def generate_password(length=12, use_uppercase=True, use_digits=True, use_special=True):
     # Define character sets based on user preferences
@@ -16,17 +19,21 @@ def generate_password(length=12, use_uppercase=True, use_digits=True, use_specia
     
     # Ensure the generated password includes characters from all selected sets
     password = [
-        random.choice(lowercase),
-        random.choice(uppercase) if use_uppercase else '',
-        random.choice(digits) if use_digits else '',
-        random.choice(special) if use_special else ''
+        _rng.choice(lowercase),
+        _rng.choice(uppercase) if use_uppercase else '',
+        _rng.choice(digits) if use_digits else '',
+        _rng.choice(special) if use_special else ''
     ]
+    # Drop the empty placeholders so a disabled set doesn't shorten the password.
+    password = [c for c in password if c]
+    if length < len(password):
+        raise ValueError(f"Length must be at least {len(password)} for the selected character sets.")
     
     # Fill the remaining length of the password with random characters
-    password += random.choices(all_characters, k=length - len(password))
+    password += _rng.choices(all_characters, k=length - len(password))
     
     # Shuffle to make the password unpredictable
-    random.shuffle(password)
+    _rng.shuffle(password)
     
     # Convert the list to a string and return the password
     return ''.join(password)
